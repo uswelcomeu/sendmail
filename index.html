@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SendMail - Smart Email Management</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- AOS Animation Library -->
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0ea5e9',
+                        secondary: '#7c3aed',
+                        dark: '#0f172a',
+                        light: '#f8fafc',
+                        accent: '#22d3ee'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.25);
+                backdrop-filter: blur(4px);
+                -webkit-backdrop-filter: blur(4px);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+            }
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            }
+            .gradient-text {
+                background: linear-gradient(90deg, #0ea5e9, #7c3aed);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            .gradient-bg {
+                background: linear-gradient(135deg, #0ea5e9, #7c3aed);
+            }
+            .gradient-border {
+                position: relative;
+                border-radius: 0.5rem;
+                z-index: 0;
+            }
+            .gradient-border::before {
+                content: "";
+                position: absolute;
+                inset: -2px;
+                z-index: -1;
+                border-radius: 0.6rem;
+                background: linear-gradient(45deg, #0ea5e9, #7c3aed, #0ea5e9);
+                background-size: 200% 200%;
+                animation: gradient-animation 5s ease infinite;
+            }
+            @keyframes gradient-animation {
+                0% { background-position: 0% 50%; }
+                50% { background-position: 100% 50%; }
+                100% { background-position: 0% 50%; }
+            }
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md fixed w-full z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex-shrink-0 flex items-center">
+                        <img class="h-10 w-auto" src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/87c87fbdbe6e45ed89ef70ab0a706d13~tplv-a9rns2rl98-image.image?rcl=20251201085742416CFB1BC81EA22D3ADB&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767142684&x-signature=vNrshwQx0OS2DM57OyKmDIuuWdY%3D" alt="SendMail Logo">
+                        <span class="ml-2 text-xl font-bold gradient-text">SendMail</span>
+                    </a>
+                </div>
+                <div class="hidden md:flex md:items-center md:space-x-8">
+                    <a href="#features" class="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors duration-200">Features</a>
+                    <a href="#pricing" class="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors duration-200">Pricing</a>
+                    <a href="#testimonials" class="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors duration-200">Testimonials</a>
+                    <a href="#faq" class="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors duration-200">FAQ</a>
+                    <a href="privacy-policy.html" class="text-gray-600 hover:text-primary px-3 py-2 text-sm font-medium transition-colors duration-200">Privacy Policy</a>
+                    <div class="ml-4 flex items-center md:ml-6">
+                        <a href="#" class="text-primary hover:text-primary-dark px-3 py-2 text-sm font-medium transition-colors duration-200">Log in</a>
+                        <a href="#" class="ml-3 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-colors duration-200">Sign up</a>
+                    </div>
+                </div>
+                <div class="flex items-center md:hidden">
+                    <button id="mobile-menu-button" type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-600 hover:text-primary hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary">
+                        <span class="sr-only">Open main menu</span>
+                        <i class="fa fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-lg absolute w-full">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#features" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-50">Features</a>
+                <a href="#pricing" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-50">Pricing</a>
+                <a href="#testimonials" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-50">Testimonials</a>
+                <a href="#faq" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-50">FAQ</a>
+                <a href="privacy-policy.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-50">Privacy Policy</a>
+            </div>
+            <div class="pt-4 pb-3 border-t border-gray-200">
+                <div class="flex items-center px-5">
+                    <a href="#" class="block w-full px-4 py-2 text-center text-sm font-medium text-primary border border-primary rounded-md hover:bg-primary hover:text-white transition-colors duration-200">Log in</a>
+                    <a href="#" class="ml-3 block w-full px-4 py-2 text-center text-sm font-medium text-white bg-primary border border-transparent rounded-md hover:bg-primary-dark transition-colors duration-200">Sign up</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-24 pb-12 md:pt-32 md:pb-20 bg-gradient-to-br from-blue-50 to-indigo-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-10 md:mb-0" data-aos="fade-right" data-aos-duration="1000">
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+                        Simplify Your <span class="gradient-text">Email Management</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-600 mb-8">
+                        SendMail helps you access and manage your emails with ease, bringing efficiency to your digital communication.
+                    </p>
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <a href="#" class="gradient-border px-6 py-3 bg-white text-gray-800 font-medium rounded-md hover:shadow-lg transition-all duration-300 text-center">
+                            Get Started Free
+                        </a>
+                        <a href="#" class="px-6 py-3 border border-gray-300 text-gray-600 font-medium rounded-md hover:bg-gray-50 transition-all duration-300 text-center">
+                            Watch Demo
+                        </a>
+                    </div>
+                    <div class="mt-8 flex items-center">
+                        <div class="flex -space-x-2">
+                            <img class="h-10 w-10 rounded-full border-2 border-white" src="https://randomuser.me/api/portraits/women/1.jpg" alt="User">
+                            <img class="h-10 w-10 rounded-full border-2 border-white" src="https://randomuser.me/api/portraits/men/1.jpg" alt="User">
+                            <img class="h-10 w-10 rounded-full border-2 border-white" src="https://randomuser.me/api/portraits/women/2.jpg" alt="User">
+                            <img class="h-10 w-10 rounded-full border-2 border-white" src="https://randomuser.me/api/portraits/men/2.jpg" alt="User">
+                        </div>
+                        <p class="ml-4 text-sm text-gray-600">
+                            <span class="font-medium text-gray-800">10,000+</span> users trust SendMail
+                        </p>
+                    </div>
+                </div>
+                <div class="md:w-1/2" data-aos="fade-left" data-aos-duration="1000">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-gradient-to-r from-primary to-secondary rounded-2xl blur-xl opacity-20 transform -rotate-3"></div>
+                        <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/2021403817920692253~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1780103014&x-signature=cBCp%2FqBP7k9wlqQpPLwKqUXTZUo%3D" alt="Email Management" class="relative z-10 rounded-xl shadow-xl w-full">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-16 md:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Powerful Email Management Features</h2>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                    SendMail provides a comprehensive set of tools to streamline your email experience and boost productivity.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-xl transition-shadow duration-300" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-14 h-14 gradient-bg rounded-lg flex items-center justify-center mb-6">
+                        <i class="fa fa-envelope text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Unified Inbox</h3>
+                    <p class="text-gray-600">
+                        Access all your email accounts in one place. Connect Gmail, Outlook, Yahoo, and more for a seamless experience.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-xl transition-shadow duration-300" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-14 h-14 gradient-bg rounded-lg flex items-center justify-center mb-6">
+                        <i class="fa fa-bolt text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">AI-Powered Organization</h3>
+                    <p class="text-gray-600">
+                        Our smart algorithms automatically categorize your emails, prioritize important messages, and reduce clutter.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-xl transition-shadow duration-300" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-14 h-14 gradient-bg rounded-lg flex items-center justify-center mb-6">
+                        <i class="fa fa-shield text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Advanced Security</h3>
+                    <p class="text-gray-600">
+                        Protect your sensitive information with end-to-end encryption, two-factor authentication, and advanced spam filtering.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-xl transition-shadow duration-300" data-aos="fade-up" data-aos-delay="400">
+                    <div class="w-14 h-14 gradient-bg rounded-lg flex items-center justify-center mb-6">
+                        <i class="fa fa-clock-o text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Schedule & Reminders</h3>
+                    <p class="text-gray-600">
+                        Schedule emails to be sent later and set smart reminders to follow up on important conversations.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-xl transition-shadow duration-300" data-aos="fade-up" data-aos-delay="500">
+                    <div class="w-14 h-14 gradient-bg rounded-lg flex items-center justify-center mb-6">
+                        <i class="fa fa-comments text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Team Collaboration</h3>
+                    <p class="text-gray-600">
+                        Share emails, assign tasks, and collaborate with your team directly within your inbox.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="bg-gray-50 rounded-xl p-6 shadow-md hover:shadow-xl transition-shadow duration-300" data-aos="fade-up" data-aos-delay="600">
+                    <div class="w-14 h-14 gradient-bg rounded-lg flex items-center justify-center mb-6">
+                        <i class="fa fa-mobile text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Mobile-Friendly</h3>
+                    <p class="text-gray-600">
+                        Access your emails on the go with our responsive design and dedicated mobile apps for iOS and Android.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="py-16 md:py-24 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">How SendMail Works</h2>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                    Get started with SendMail in just a few simple steps and transform your email experience.
+                </p>
+            </div>
+
+            <div class="relative">
+                <!-- Timeline Line -->
+                <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-gradient-to-b from-primary to-secondary rounded-full"></div>
+
+                <!-- Step 1 -->
+                <div class="relative mb-16" data-aos="fade-up">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 md:text-right mb-8 md:mb-0">
+                            <h3 class="text-2xl font-bold mb-3">Create Your Account</h3>
+                            <p class="text-gray-600">
+                                Sign up for SendMail with your basic information. We offer free and premium plans to suit your needs.
+                            </p>
+                        </div>
+                        <div class="md:w-12 md:h-12 bg-white rounded-full border-4 border-primary flex items-center justify-center z-10 shadow-lg">
+                            <span class="text-primary font-bold">1</span>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12">
+                            <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/918466687442878487~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1780103014&x-signature=rLh5XcOBoJGejNhDMRPewTNY0cs%3D" alt="Create Account" class="rounded-lg shadow-md w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="relative mb-16" data-aos="fade-up" data-aos-delay="100">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 order-1 md:order-2 mb-8 md:mb-0">
+                            <h3 class="text-2xl font-bold mb-3">Connect Your Email Accounts</h3>
+                            <p class="text-gray-600">
+                                Link all your existing email accounts to SendMail. We support Gmail, Outlook, Yahoo, and many other providers.
+                            </p>
+                        </div>
+                        <div class="md:w-12 md:h-12 bg-white rounded-full border-4 border-primary flex items-center justify-center z-10 shadow-lg order-2 md:order-1">
+                            <span class="text-primary font-bold">2</span>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12 order-3">
+                            <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1011474762584817761~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1780103014&x-signature=c8xz%2BTBneY6vl5VQsazIWIHDx4M%3D" alt="Connect Email Accounts" class="rounded-lg shadow-md w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="relative" data-aos="fade-up" data-aos-delay="200">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 md:text-right mb-8 md:mb-0">
+                            <h3 class="text-2xl font-bold mb-3">Start Managing Your Emails</h3>
+                            <p class="text-gray-600">
+                                Enjoy the benefits of a unified inbox, smart organization, and advanced features to boost your productivity.
+                            </p>
+                        </div>
+                        <div class="md:w-12 md:h-12 bg-white rounded-full border-4 border-primary flex items-center justify-center z-10 shadow-lg">
+                            <span class="text-primary font-bold">3</span>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12">
+                            <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/e535a32eaeb54648ae0ed0589f9f18a9~tplv-be4g95zd3a-image.jpeg?rk3s=542c0f93&x-expires=1780103014&x-signature=jtcaZMiLoEOT78xDQQtmdLygXI8%3D" alt="Manage Emails" class="rounded-lg shadow-md w-full">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-16 md:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Simple, Transparent Pricing</h2>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                    Choose the plan that's right for you. All plans include a 14-day free trial.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Free Plan -->
+                <div class="bg-gray-50 rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300" data-aos="fade-up" data-aos-delay="100">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Free</h3>
+                        <p class="text-gray-600 mb-6">Perfect for individuals with basic email needs</p>
+                        <div class="flex items-end mb-6">
+                            <span class="text-4xl font-bold">$0</span>
+                            <span class="text-gray-500 ml-2">/month</span>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Up to 2 email accounts</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Basic email organization</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>5GB storage</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Web access only</span>
+                            </li>
+                            <li class="flex items-start text-gray-400">
+                                <i class="fa fa-times text-red-400 mt-1 mr-2"></i>
+                                <span>Advanced security features</span>
+                            </li>
+                            <li class="flex items-start text-gray-400">
+                                <i class="fa fa-times text-red-400 mt-1 mr-2"></i>
+                                <span>Team collaboration tools</span>
+                            </li>
+                        </ul>
+                        <a href="#" class="block w-full py-3 px-4 text-center border border-gray-300 rounded-md text-gray-700 hover:bg-gray-100 transition-colors duration-200">
+                            Get Started
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Pro Plan -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-xl transform scale-105 z-10 border-2 border-primary" data-aos="fade-up">
+                    <div class="bg-primary text-white text-center py-2 text-sm font-medium">
+                        Most Popular
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Pro</h3>
+                        <p class="text-gray-600 mb-6">Ideal for professionals and small teams</p>
+                        <div class="flex items-end mb-6">
+                            <span class="text-4xl font-bold">$9.99</span>
+                            <span class="text-gray-500 ml-2">/month</span>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Up to 5 email accounts</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>AI-powered email organization</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>50GB storage</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Web and mobile access</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Advanced security features</span>
+                            </li>
+                            <li class="flex items-start text-gray-400">
+                                <i class="fa fa-times text-red-400 mt-1 mr-2"></i>
+                                <span>Team collaboration tools</span>
+                            </li>
+                        </ul>
+                        <a href="#" class="block w-full py-3 px-4 text-center bg-primary text-white rounded-md hover:bg-primary-dark transition-colors duration-200">
+                            Get Started
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Business Plan -->
+                <div class="bg-gray-50 rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300" data-aos="fade-up" data-aos-delay="100">
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Business</h3>
+                        <p class="text-gray-600 mb-6">Perfect for teams and organizations</p>
+                        <div class="flex items-end mb-6">
+                            <span class="text-4xl font-bold">$19.99</span>
+                            <span class="text-gray-500 ml-2">/user/month</span>
+                        </div>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Unlimited email accounts</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>AI-powered email organization</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>100GB storage per user</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Web and mobile access</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Advanced security features</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fa fa-check text-green-500 mt-1 mr-2"></i>
+                                <span>Team collaboration tools</span>
+                            </li>
+                        </ul>
+                        <a href="#" class="block w-full py-3 px-4 text-center border border-gray-300 rounded-md text-gray-700 hover:bg-gray-100 transition-colors duration-200">
+                            Get Started
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="py-16 md:py-24 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">What Our Users Say</h2>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                    Hear from our satisfied customers who have transformed their email experience with SendMail.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="bg-white rounded-xl p-6 shadow-md" data-aos="fade-up" data-aos-delay="100">
+                    <div class="flex items-center mb-4">
+                        <div class="text-yellow-400 flex">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                        </div>
+                        <span class="ml-2 text-gray-600">5.0</span>
+                    </div>
+                    <p class="text-gray-600 mb-6">
+                        "SendMail has completely transformed how I manage my emails. The unified inbox and AI organization features have saved me hours every week. Highly recommended!"
+                    </p>
+                    <div class="flex items-center">
+                        <img src="https://randomuser.me/api/portraits/women/3.jpg" alt="User" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold">Sarah Johnson</h4>
+                            <p class="text-sm text-gray-500">Marketing Manager</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div class="bg-white rounded-xl p-6 shadow-md" data-aos="fade-up" data-aos-delay="200">
+                    <div class="flex items-center mb-4">
+                        <div class="text-yellow-400 flex">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                        </div>
+                        <span class="ml-2 text-gray-600">5.0</span>
+                    </div>
+                    <p class="text-gray-600 mb-6">
+                        "As a small business owner, I needed a solution to manage multiple email accounts efficiently. SendMail's Business plan has been a game-changer for our team collaboration."
+                    </p>
+                    <div class="flex items-center">
+                        <img src="https://randomuser.me/api/portraits/men/3.jpg" alt="User" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold">Michael Chen</h4>
+                            <p class="text-sm text-gray-500">CEO, TechStart Inc.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 3 -->
+                <div class="bg-white rounded-xl p-6 shadow-md" data-aos="fade-up" data-aos-delay="300">
+                    <div class="flex items-center mb-4">
+                        <div class="text-yellow-400 flex">
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star"></i>
+                            <i class="fa fa-star-half-o"></i>
+                        </div>
+                        <span class="ml-2 text-gray-600">4.5</span>
+                    </div>
+                    <p class="text-gray-600 mb-6">
+                        "The security features in SendMail give me peace of mind knowing my sensitive communications are protected. The mobile app is also incredibly intuitive and reliable."
+                    </p>
+                    <div class="flex items-center">
+                        <img src="https://randomuser.me/api/portraits/women/4.jpg" alt="User" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <h4 class="font-semibold">Emily Rodriguez</h4>
+                            <p class="text-sm text-gray-500">Financial Advisor</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-16 md:py-24 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Frequently Asked Questions</h2>
+                <p class="text-lg text-gray-600">
+                    Find answers to common questions about SendMail.
+                </p>
+            </div>
+
+            <div class="space-y-6" data-aos="fade-up">
+                <!-- FAQ Item 1 -->
+                <div class="border border-gray-200 rounded-lg overflow-hidden">
+                    <button class="faq-toggle w-full flex justify-between items-center p-4 bg-gray-50 hover:bg-gray-100 transition-colors duration-200 focus:outline-none">
+                        <span class="font-medium">Is SendMail compatible with all email providers?</span>
+                        <i class="fa fa-chevron-down text-gray-500 transition-transform duration-200"></i>
+                    </button>
+                    <div class="faq-content hidden px-4 pb-4">
+                        <p class="text-gray-600">
+                            SendMail is compatible with most major email providers including Gmail, Outlook, Yahoo, Apple Mail, and many others. We're constantly adding support for more providers. If you have a specific provider in mind, please contact our support team.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 2 -->
+                <div class="border border-gray-200 rounded-lg overflow-hidden">
+                    <button class="faq-toggle w-full flex justify-between items-center p-4 bg-gray-50 hover:bg-gray-100 transition-colors duration-200 focus:outline-none">
+                        <span class="font-medium">How secure is my data with SendMail?</span>
+                        <i class="fa fa-chevron-down text-gray-500 transition-transform duration-200"></i>
+                    </button>
+                    <div class="faq-content hidden px-4 pb-4">
+                        <p class="text-gray-600">
+                            We take security very seriously at SendMail. We use end-to-end encryption for all your data, implement two-factor authentication, and regularly conduct security audits. Our servers are protected with advanced firewalls and intrusion detection systems. For more details, please refer to our Privacy Policy.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 3 -->
+                <div class="border border-gray-200 rounded-lg overflow-hidden">
+                    <button class="faq-toggle w-full flex justify-between items-center p-4 bg-gray-50 hover:bg-gray-100 transition-colors duration-200 focus:outline-none">
+                        <span class="font-medium">Can I use SendMail on multiple devices?</span>
+                        <i class="fa fa-chevron-down text-gray-500 transition-transform duration-200"></i>
+                    </button>
+                    <div class="faq-content hidden px-4 pb-4">
+                        <p class="text-gray-600">
+                            Yes, with our Pro and Business plans, you can access SendMail on multiple devices including desktop, web, iOS, and Android. Your data will automatically sync across all your devices, ensuring you have the most up-to-date information wherever you go.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 4 -->
+                <div class="border border-gray-200 rounded-lg overflow-hidden">
+                    <button class="faq-toggle w-full flex justify-between items-center p-4 bg-gray-50 hover:bg-gray-100 transition-colors duration-200 focus:outline-none">
+                        <span class="font-medium">How do I cancel my subscription?</span>
+                        <i class="fa fa-chevron-down text-gray-500 transition-transform duration-200"></i>
+                    </button>
+                    <div class="faq-content hidden px-4 pb-4">
+                        <p class="text-gray-600">
+                            You can cancel your subscription at any time from your account settings. Once canceled, you'll continue to have access to your account until the end of your current billing period. We don't offer refunds for partial subscription periods, but you won't be charged again after cancellation.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- FAQ Item 5 -->
+                <div class="border border-gray-200 rounded-lg overflow-hidden">
+                    <button class="faq-toggle w-full flex justify-between items-center p-4 bg-gray-50 hover:bg-gray-100 transition-colors duration-200 focus:outline-none">
+                        <span class="font-medium">Does SendMail offer customer support?</span>
+                        <i class="fa fa-chevron-down text-gray-500 transition-transform duration-200"></i>
+                    </button>
+                    <div class="faq-content hidden px-4 pb-4">
+                        <p class="text-gray-600">
+                            Yes, we offer customer support to all our users. Free plan users can access our knowledge base and community forums. Pro and Business plan users receive priority email support, and Business plan users also have access to phone support during business hours.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-16 md:py-24 gradient-bg text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6" data-aos="fade-up">Ready to Transform Your Email Experience?</h2>
+            <p class="text-xl mb-8 max-w-3xl mx-auto" data-aos="fade-up" data-aos-delay="100">
+                Join thousands of users who have simplified their email management with SendMail.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4" data-aos="fade-up" data-aos-delay="200">
+                <a href="#" class="px-8 py-3 bg-white text-gray-800 font-medium rounded-md hover:bg-gray-100 transition-colors duration-200">
+                    Get Started Free
+                </a>
+                <a href="#" class="px-8 py-3 border border-white text-white font-medium rounded-md hover:bg-white hover:text-gray-800 transition-colors duration-200">
+                    Contact Sales
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <img class="h-10 w-auto" src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/87c87fbdbe6e45ed89ef70ab0a706d13~tplv-a9rns2rl98-image.image?rcl=20251201085742416CFB1BC81EA22D3ADB&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767142684&x-signature=vNrshwQx0OS2DM57OyKmDIuuWdY%3D" alt="SendMail Logo">
+                        <span class="ml-2 text-xl font-bold">SendMail</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">
+                        Simplifying email management for individuals and teams.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">
+                            <i class="fa fa-facebook"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">
+                            <i class="fa fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">
+                            <i class="fa fa-linkedin"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Product</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#features" class="text-gray-400 hover:text-white transition-colors duration-200">Features</a></li>
+                        <li><a href="#pricing" class="text-gray-400 hover:text-white transition-colors duration-200">Pricing</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Integrations</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Changelog</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Roadmap</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Resources</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Blog</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Help Center</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Guides</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">API Documentation</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Community</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Company</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">About Us</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Careers</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Press</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Contact</a></li>
+                        <li><a href="privacy-policy.html" class="text-gray-400 hover:text-white transition-colors duration-200">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 mb-4 md:mb-0">
+                    &copy; 2025 SendMail. All rights reserved.
+                </p>
+                <div class="flex space-x-6">
+                    <a href="privacy-policy.html" class="text-gray-400 hover:text-white transition-colors duration-200">Privacy Policy</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Terms of Service</a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize AOS
+        document.addEventListener('DOMContentLoaded', function() {
+            AOS.init({
+                duration: 800,
+                easing: 'ease-in-out',
+                once: true
+            });
+
+            // Mobile menu toggle
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            mobileMenuButton.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // FAQ toggles
+            const faqToggles = document.querySelectorAll('.faq-toggle');
+            
+            faqToggles.forEach(toggle => {
+                toggle.addEventListener('click', function() {
+                    const content = this.nextElementSibling;
+                    const icon = this.querySelector('i');
+                    
+                    content.classList.toggle('hidden');
+                    icon.classList.toggle('rotate-180');
+                });
+            });
+
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                        
+                        // Close mobile menu if open
+                        if (!mobileMenu.classList.contains('hidden')) {
+                            mobileMenu.classList.add('hidden');
+                        }
+                    }
+                });
+            });
+
+            // Add active class to nav links on scroll
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('nav a[href^="#"]');
+            
+            window.addEventListener('scroll', function() {
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 100;
+                    const sectionHeight = section.clientHeight;
+                    
+                    if (pageYOffset >= sectionTop && pageYOffset < sectionTop + sectionHeight) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('text-primary');
+                    link.classList.add('text-gray-600');
+                    
+                    if (link.getAttribute('href') === `#${current}`) {
+                        link.classList.remove('text-gray-600');
+                        link.classList.add('text-primary');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
